@@ -162,7 +162,7 @@ where $k$ is the largest index such that the cumulative sum of exponents is non-
 *Figure 2. The random network. (A) Lyapunov spectra $\lambda_i$ against $i/N$ for $N = 1000$ (lines) and $N = 200$
 (dots); colours index gain $g$, one band per plotted gain. (B) Entropy rate $H/N$ and dimension $D/N$ against
 $g$, $N = 1000$. (C) $H$ and $D$ grow linearly with $N$ at fixed $g$ (extensive chaos). Mean over 20 networks per
-point; $T_\mathrm{sim} = 1000\,\tau$, RK4. These reproduce Engelken et al. (2023).*
+point; error bars (±1 SD) are smaller than the markers; $T_\mathrm{sim} = 1000\,\tau$, RK4. These reproduce Engelken et al. (2023).*
 
 ## Repository layout
 
