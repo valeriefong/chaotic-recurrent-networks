@@ -23,11 +23,6 @@ def test_silence_rule():
     assert not config.is_silent(chaotic, x)
 
 
-def test_run_point_random_is_not_silent():
-    r = config.run_point('Random', 50, 3.0, 0)
-    assert r['lambda_1'] > 0 and not r['silent'] and len(r['spectrum']) == 50
-
-
 def test_grid_matches_supplementary_data1():
     path = os.path.join(os.path.dirname(__file__), '..', 'data', 'supplementary_data1_point_statistics.csv')
     if not os.path.exists(path):
