@@ -10,7 +10,7 @@ The logic of the suite:
      itself. This is the check that matters: it certifies that the tangent map is the exact
      derivative of the step map actually being iterated, which is the property the QR
      algorithm needs and the property adaptive RK45 does not have.
-  3. Convergence order is measured, not assumed -- including on the barcode model, whose
+  3. Convergence order is measured, not assumed -- including on the ADL model, whose
      ReLU kink is expected to reduce it.
   4. The Euler path is pinned exactly, so switching integrators is the ONLY thing that
      can change a number.
@@ -23,7 +23,7 @@ import torch
 
 from rnn_lyapunov.analysis.lyapunov import LyapunovSpectrum
 from rnn_lyapunov.models.base import RNN as RNN_BASE
-from rnn_lyapunov.models.barcode import BarcodeRNN
+from rnn_lyapunov.models.adl import ActivityDependentLeakRNN
 from rnn_lyapunov.models.dynamically_critical import DynamicallyCriticalRNN
 from rnn_lyapunov.models.random import RandomRNN
 from rnn_lyapunov.models.random_linear import RandomLinearRNN
@@ -33,7 +33,7 @@ def _models(N=30, g=1.5):
     return [
         ("Random", RandomRNN(N=N, g=g, seed_net=0)),
         ("DC", DynamicallyCriticalRNN(N=N, g=g, seed_net=0, critical_modes=1)),
-        ("Barcode", BarcodeRNN(N=N, g=7.0, seed_net=0)),
+        ("ADL", ActivityDependentLeakRNN(N=N, g=7.0, seed_net=0)),
         ("RandomLinear", RandomLinearRNN(N=N, g=g, seed_net=0)),
     ]
 
@@ -118,9 +118,9 @@ def test_rk4_tangent_map_is_exact_derivative_of_rk4_step():
 
             err = (Q_tan - Q_fd).abs().max().item()
             scale = max(Q_tan.abs().max().item(), 1.0)
-            # Barcode's ReLU is only piecewise smooth; FD across a kink is meaningless, so
+            # ADL's ReLU is only piecewise smooth; FD across a kink is meaningless, so
             # allow a looser bound there. The tanh models must be tight.
-            tol = 1e-4 if name == "Barcode" else 1e-7
+            tol = 1e-4 if name == "ADL" else 1e-7
             assert err / scale < tol, f"{name}: |tangent - FD| = {err:.3e}"
     finally:
         torch.set_default_dtype(torch.float32)
@@ -204,12 +204,12 @@ def test_rk4_beats_euler_on_closed_form_linear_spectrum():
 
 @pytest.mark.parametrize("name,builder,expected_order", [
     ("Random", lambda N: RandomRNN(N=N, g=1.5, seed_net=0), 3.5),
-    ("Barcode", lambda N: BarcodeRNN(N=N, g=7.0, seed_net=0), 1.5),
+    ("ADL", lambda N: ActivityDependentLeakRNN(N=N, g=7.0, seed_net=0), 1.5),
 ])
 def test_measured_convergence_order(name, builder, expected_order):
     """Measure the order of the RK4 step against a fine reference.
 
-    The tanh field is analytic and should recover close to order 4. The barcode field has a
+    The tanh field is analytic and should recover close to order 4. The ADL field has a
     ReLU kink, and order reduction there is EXPECTED, not a bug -- this test pins the
     reduced order rather than asserting full order, so a regression that breaks the smooth
     case is still caught.

@@ -6,9 +6,9 @@ from rnn_lyapunov.models.base import RNN
 
 class StateDependentLeakRNN(RNN):
     '''
-    ReLU network with a state-dependent leak (divisive normalization), the dynamics of the Barcode
+    ReLU network with a state-dependent leak (divisive normalization), the dynamics of the ADL
     model: dx/dt = (-L(x) x + W relu(x)) / tau, with L(x) = (alpha/N) * sum(relu(x)) by default.
-    Weights here are Gaussian with no self-connections; BarcodeRNN draws them as in Fang et al.
+    Weights here are Gaussian with no self-connections; ActivityDependentLeakRNN draws them as in Fang et al.
     '''
     def __init__(self, N:int, g:float, tau:float = 1.0, seed_net:int = 42,
                   alpha:float =20.0, leak_fn: Optional[Callable] = None):
@@ -33,7 +33,7 @@ class StateDependentLeakRNN(RNN):
         
     def dynamics(self, x: torch.Tensor) -> torch.Tensor:
         '''
-        Explicitly compute the dynamics of the Barcode model of Fang, Lindsey et al. (2025, eLife)
+        Explicitly compute the dynamics of the ADL model of Fang et al. (2026, eLife)
         '''
         # ReLU instead of tanh, plus a state-dependent leak (divisive normalization) that keeps the
         # activity bounded

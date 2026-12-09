@@ -6,7 +6,8 @@ from rnn_lyapunov.models.random_linear import RandomLinearRNN
 from rnn_lyapunov.models.dynamically_critical import DynamicallyCriticalRNN
 from rnn_lyapunov.models.dynamically_critical_autograd import DynamicallyCriticalAutogradRNN
 from rnn_lyapunov.models.state_dependent_leak import StateDependentLeakRNN
-from rnn_lyapunov.models.barcode import BarcodeRNN
+from rnn_lyapunov.models.adl import ActivityDependentLeakRNN
+from rnn_lyapunov.models.dc_variants import DCRandomSelectionRNN, DCZeroedDiagonalRNN
 from rnn_lyapunov.analysis.lyapunov import LyapunovSpectrum, LyapunovResult
 
 __all__ = [
@@ -17,7 +18,9 @@ __all__ = [
     "DynamicallyCriticalRNN",
     "DynamicallyCriticalAutogradRNN",
     "StateDependentLeakRNN",
-    "BarcodeRNN",
+    "ActivityDependentLeakRNN",
+    "DCRandomSelectionRNN",
+    "DCZeroedDiagonalRNN",
     "LyapunovSpectrum",
     "LyapunovResult",
 ]

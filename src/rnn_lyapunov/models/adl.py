@@ -4,16 +4,16 @@ from rnn_lyapunov.models.base import RNN
 from rnn_lyapunov.models.state_dependent_leak import StateDependentLeakRNN
 
 
-class BarcodeRNN(StateDependentLeakRNN):
+class ActivityDependentLeakRNN(StateDependentLeakRNN):
     '''
-    Barcode model of Fang, Lindsey et al. (2025), eLife 14:RP103512, their Eq. 2, without external
+    Activity-dependent leak (ADL) model of Fang, Lindsey, Abbott, Aronov & Chettih (2026), eLife 14:e103512, their Eq. 2, without external
     input (autonomous). Same state-dependent-leak dynamics as StateDependentLeakRNN (inherited
     unchanged) -- this class only differs in how the connectivity is drawn.
 
     J ~ N(mu/N, g^2/N). `mu` is the paper's fixed background inhibition ("global subtractive
     inhibition", mu = -40, never varied in the paper). `g` is the paper's sigma directly. Their
     Figure 2B uses sigma in {1, 7, 20} with mu = -40 fixed, and sigma = 7 as the reported operating
-    point (coexistence of place code and barcode activity, matching Chettih et al. 2024), so g = 7
+    point (coexistence of place code and ADL activity, matching Chettih et al. 2024), so g = 7
     reproduces that point.
     '''
     def __init__(self, N: int, g: float, tau: float = 1.0, seed_net: int = 42,
