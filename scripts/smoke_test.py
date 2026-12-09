@@ -9,7 +9,7 @@ from rnn_lyapunov.lyapunov import spectrum, summary
 
 torch.set_num_threads(1)
 N = 100
-gains = {'Random': 3.0, 'DC': 3.0, 'ADL': 10.0}  # a gain where each model is chaotic
+gains = {'Random': 3.0, 'DC': 3.0, 'ADL': 10.0}  # chaotic gains at large N; at N = 100 some ADL networks are not chaotic
 start = time.time()
 ok = True
 print(f'{"model":8s} {"seed":>4s} {"lambda_1":>9s} {"H/N":>7s} {"D/N":>7s}')
