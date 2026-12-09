@@ -14,13 +14,15 @@ def random_W(N, seed):
 
 
 def _dc_draw(N, seed):
+    # Written differently from random_W on purpose: the rounding must match the paper's code.
     W = 1 / np.sqrt(N) * np.random.RandomState(seed).randn(N, N)
     np.fill_diagonal(W, 0.0)
     return W
 
 
 def _shift(W, pick, fraction, eps):
-    # Move the picked conjugate pairs to Re = 1 - eps, keeping their frequencies; any other Re >= 1 goes to 1 - 10 eps.
+    # Move the picked conjugate pairs to Re = 1 - eps, keeping their frequencies;
+    # any other Re >= 1 goes to 1 - 10 eps.
     lam, V = np.linalg.eig(W)
     orig = lam.copy()
     upper = np.where(np.imag(lam) > 1e-10)[0]  # one eigenvalue per conjugate pair
@@ -60,6 +62,7 @@ class Random:
     """dx/dt = -x + W tanh(x), W_ij ~ N(0, g^2/N), W_ii = 0."""
     def __init__(self, N, g, seed):
         self.N = N
+        # g goes in before the float32 cast here, after it in DC, to match the paper's rounding
         self.W = torch.tensor(g * random_W(N, seed), dtype=torch.float32)
 
     def f(self, x):
@@ -77,7 +80,8 @@ class DC(Random):
 
 
 class ADL:
-    """dx/dt = -(alpha/N) sum(relu(x)) x + W relu(x), W_ij ~ N(mu/N, g^2/N) (Fang et al. 2026, eLife 14:e103512)."""
+    """dx/dt = -(alpha/N) sum(relu(x)) x + W relu(x), W_ij ~ N(mu/N, g^2/N), self-connections kept
+    (Fang et al. 2026, eLife 14:e103512)."""
     def __init__(self, N, g, seed, mu=-40.0, alpha=20.0):
         self.N, self.alpha = N, alpha
         W = mu / N + g / np.sqrt(N) * np.random.RandomState(seed).randn(N, N)
@@ -90,4 +94,5 @@ class ADL:
     def J(self, x):
         H = (x > 0).to(x.dtype)
         leak = self.alpha / self.N * torch.sum(torch.relu(x))
-        return self.W * H - self.alpha / self.N * torch.outer(x, H) - leak * torch.eye(self.N, dtype=x.dtype)
+        return (self.W * H - self.alpha / self.N * torch.outer(x, H)
+                - leak * torch.eye(self.N, dtype=x.dtype))
