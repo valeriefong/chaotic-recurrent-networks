@@ -149,7 +149,7 @@ Redrawing the figures does not need the full grid. The 21,200 reported runs of t
 
 ## Citation
 
-The manuscript is in preparation. Until it is published, please cite this repository (see `CITATION.cff`); a Zenodo DOI will be added with the first release.
+<!-- The manuscript is in preparation. Until it is published, please cite this repository (see `CITATION.cff`); a Zenodo DOI will be added with the first release. -->
 
 Code availability (for the paper): The code that computes the Lyapunov spectra and redraws all figures, and Supplementary Data 1, are available at https://github.com/valeriefong/chaotic-recurrent-networks.
 
