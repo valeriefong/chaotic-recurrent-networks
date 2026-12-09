@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this code or data, please cite it as below."
+title: "Connectivity and stabilization mechanisms shape high-dimensional chaos in recurrent neural networks"
+authors:
+  - family-names: Fong
+    given-names: Valerie
+version: 1.0.0
+repository-code: "https://github.com/valeriefong/chaotic-recurrent-networks"
+license: MIT

@@ -1,218 +1,169 @@
-# Chaotic recurrent networks: full Lyapunov spectra
+# Connectivity and stabilization mechanisms shape high-dimensional chaos in recurrent neural networks
+
+Code and data for the paper of the same title: full Lyapunov spectra of three recurrent network models, computed in PyTorch.
 
 [![tests](https://github.com/valeriefong/chaotic-recurrent-networks/actions/workflows/tests.yml/badge.svg)](https://github.com/valeriefong/chaotic-recurrent-networks/actions/workflows/tests.yml)
 
-Dynamical models of recurrent neural networks are useful tools for understanding the relationship
-between network connectivity and the resulting firing-rate dynamics. This repository computes the full
-Lyapunov spectrum of such networks in PyTorch. Characterizing the full spectrum offers much more
-information than whether chaotic dynamics exist: from it we learn about the specific nature of the
-chaotic behavior through the Kolmogorov-Sinai entropy rate and the Kaplan-Yorke attractor dimension.
+![Figure 1](figures/fig1_preview.png)
 
-[Figure 1 (PDF)](figures/out/fig1_chaos_and_architectures.pdf)
+*Figure 1. (A) A Random network ($N = 1000$) at $g = 0.9$, 2 and 5. (B) The three models at $N = 1000$ ($g = 2$ for Random and Dynamically critical, $g = 7$ for Activity-dependent leak): connections among a few units, eigenvalues of the connectivity, and example activity.*
 
-*Figure 1. (A) Increasing the overall connection strength through the gain parameter $g$ induces a sharp
-transition from stable to chaotic dynamics in the random network ($N = 1000$; $g = 0.9$, 2 and 5).
-(B) The three architectures ($N = 1000$; $g = 2$ for Random and Dynamically critical, $g = 7$ for Barcode).
-Left: schematics of connections between a subset of neurons; orange lines represent excitatory and gray
-lines inhibitory connections, with relative strength shown by line thickness; loops are
-self-connections. Middle: eigenvalues of the connectivity matrices, in units of $g$; Barcode's outlier at
-about $\mu = -40$ lies off the axis. Right: example traces of single-neuron activity.*
+## What the code does
 
-## Background
-
-Introducing nonlinearity into a recurrent network generates more complex dynamics, including chaos,
-when sufficiently strong connections between neurons exist. A classical example is the firing-rate
-model with weights sampled from a Gaussian distribution and a tanh activation function. Sompolinsky,
-Crisanti and Sommers (1988) characterized its transition to chaos by varying a gain parameter that
-controls the overall strength of connections: in the large-network limit, the dynamics transition from
-stable to chaotic at the critical gain $g_c = 1$. Engelken, Wolf and Abbott (2023) characterized the full
-Lyapunov spectrum of this model.
-
-More recently proposed network models have distinct connectivity structures and stabilization
-mechanisms that generate chaotic dynamics. This code applies the same analysis to two of them:
-
-- **Dynamically critical (DC) networks**, defined by their many dynamic modes on the edge of instability
-  (Magnasco et al., 2009; Magnasco, 2022). Unlike the random network, in which a small number of modes
-  lose stability at the onset of chaos, the DC construction places an extensive set of modes near
-  instability, so many must lose stability at once.
-- **Barcode networks** (Fang et al., 2025), which use a ReLU activation function and stabilize recurrent
-  activity with global inhibition and an activity-dependent leak that tracks overall network activity.
-
-## What it does
-
-- **Three network models** that share the goal of modeling firing-rate dynamics but differ in their
-  connectivity structure and stabilization mechanisms: the classical random network, a DC network with
-  about 30% of its connectivity eigenvalues placed on the edge of instability, and the Barcode network.
-  The analysis focuses on autonomous dynamics, in the absence of input.
-- **Full Lyapunov spectrum** by the QR (Benettin) method, integrating the state with fourth-order
-  Runge-Kutta and the tangent vectors with the exact tangent map of that RK4 step (forward Euler is
-  also available).
-- **Summary measures** from the spectrum: the largest exponent $\lambda_1$, the entropy rate $H$ (sum of the
-  positive exponents) and the Kaplan-Yorke attractor dimension $D$.
-- **Tested at scale**: networks up to $N = 2000$, more than 21,000 simulations run on a university
-  computing cluster.
+- Builds three network models: Random, Dynamically critical (DC) and Activity-dependent leak (ADL) (`src/rnn_lyapunov/models.py`).
+- Computes the full Lyapunov spectrum by the QR method, with RK4 for the state and the tangent vectors (`src/rnn_lyapunov/lyapunov.py`).
+- Reports the largest exponent $\lambda_1$, the entropy rate $H$, the Kaplan-Yorke dimension $D$ and the number of positive exponents.
+- Holds the simulation settings of Table S1 (`src/rnn_lyapunov/config.py`).
+- Redraws the nine figures of the paper from the data in `data/`.
 
 ## Install
+
+Python 3.11 or later; runs on CPU.
 
 ```bash
 git clone https://github.com/valeriefong/chaotic-recurrent-networks.git
 cd chaotic-recurrent-networks
-pip install -e .            # add ".[dev]" for pytest and the notebook tools
+pip install -e .
 ```
 
-Requires Python 3.11 or later and PyTorch 2.0 or later; runs on CPU.
+To match the paper's environment exactly, first run `pip install -r requirements.txt`. On Linux, add `--index-url https://download.pytorch.org/whl/cpu` for the CPU build of PyTorch. For the tests, install with `pip install -e ".[dev]"` and run `pytest`.
 
-## Usage
+## Smoke test
+
+```bash
+python scripts/smoke_test.py
+```
+
+This computes the spectra of two networks per model at $N = 100$ with short runs and prints $\lambda_1$, $H/N$ and $D/N$. It takes about 25 s on a laptop.
+
+One run with the paper's settings (about 30 s):
 
 ```python
-from rnn_lyapunov import RandomRNN, LyapunovSpectrum
-
-net = RandomRNN(N=100, g=3.0, seed_net=0)       # random network with gain g
-result = LyapunovSpectrum(net).compute(
-    T_sim=300.0, dt=0.05,                       # averaging time and step (units of tau)
-    T_transient=50.0, T_ONS_warmup=20.0,        # discarded transient and warm-up
-    integrator="rk4",                           # RK4 with its exact tangent map
-)
-print(f"largest exponent: {result.max_exponent:.3f}")
-print(f"entropy rate H:   {result.entropy:.3f}")
-print(f"dimension D:      {result.lyapunov_dimension:.2f}")
+from rnn_lyapunov import config
+out = config.run_point('DC', N=100, g=3.0, seed=0)
+print(out['lambda_1'], out['H'], out['D'])
 ```
 
-The other two models are built the same way:
+## Redraw the figures
 
-```python
-from rnn_lyapunov import DynamicallyCriticalRNN, BarcodeRNN
-
-dc = DynamicallyCriticalRNN(N=100, g=2.0, seed_net=0, critical_modes_fraction=0.30)
-barcode = BarcodeRNN(N=100, g=7.0, seed_net=0, keep_diag=True)
+```bash
+python figures/make_all.py           # all nine
+python figures/make_all.py fig2 figS1
 ```
 
-Some defaults are kept for compatibility (`integrator="euler"`, `keep_diag=False`,
-`critical_modes=1`), so pass these settings explicitly. [`examples/quickstart.ipynb`](examples/quickstart.ipynb)
-walks through building and simulating the models (it reproduces the traces in Figure 1) and computing
-a spectrum.
+PDFs are written to `figures/out/`. With the versions in `requirements.txt` they match the committed PDFs exactly.
 
-## Method in brief
+| Figure | Script | Data |
+|---|---|---|
+| 1 | `fig1_chaos_and_architectures.py` | `fig1_simulations.npz` |
+| 2 | `fig2_random_baseline.py` | `fig2_random_spectra.npz`, `fig2_random_extensive_runs.csv`, Supplementary Data 1 |
+| 3 | `fig3_transition_shape.py` | `fig3_per_network.csv` |
+| 4 | `fig4_matched_lambda1.py` | `fig4_mean_spectra.npz`, `fig4_mean_spectra.json`, Supplementary Data 1 |
+| 5 | `fig5_what_gain_does.py` | Supplementary Data 1 |
+| 6 | `fig6_extensive_H_D.py` | Supplementary Data 1 |
+| S1 | `figS1_dc_construction.py` | `figS1_dc_weight_norms.csv` |
+| S2 | `figS2_reading_H_and_D.py` | `fig2_random_spectra.npz` |
+| S3 | `figS3_adl_chaotic_fraction.py` | `figS3_adl_chaotic_fraction.csv` |
 
-For the random network of $N$ neurons, the continuous-time dynamics are
-
-```math
-\tau \frac{dx_i}{dt} = -x_i + g \sum_{j=1}^{N} W_{ij} \tanh(x_j), \qquad i = 1, \dots, N,
-```
-
-where $x_i$ is the firing rate of neuron $i$, the weights $W_{ij}$ are sampled from a Gaussian
-distribution with mean zero and variance $1/N$, autapses are removed ($W_{ii} = 0$), $\tau = 1$, and the
-dimensionless gain $g$ controls the overall coupling strength. The Jacobian of the dynamics is
-
-```math
-J(x) = -I + g\, W \operatorname{diag}\!\left(\operatorname{sech}^2 x\right).
-```
-
-Along a trajectory, an arbitrarily small perturbation $\delta x$ evolves according to the variational
-equation $d\,\delta x/dt = J(x(t))\, \delta x$. Each Lyapunov exponent is the asymptotic rate of
-exponential growth or collapse of such a perturbation; an $N$-dimensional state space has $N$ of them,
-$\lambda_1 \ge \lambda_2 \ge \dots \ge \lambda_N$. When $\lambda_1 > 0$, nearby trajectories diverge
-exponentially, reflecting sensitive dependence on initial conditions: the hallmark of chaos.
-
-The full spectrum is estimated with the standard iterative Jacobian-based method of Shimada and
-Nagashima (1979) and Benettin et al. (1980):
-
-1. An $N \times N$ system of orthonormal perturbation vectors $Q$ is evolved alongside the trajectory.
-   The network is integrated with fixed-step fourth-order Runge-Kutta (RK4), and $Q$ is advanced with
-   the derivative of the same discrete RK4 step.
-2. Every $T_\mathrm{ONS}$, a QR decomposition reorthonormalizes the perturbations. This prevents
-   collapse onto the dominant direction of exponential divergence, which would lose all information
-   about the other $N - 1$ directions.
-3. The exponents are estimated by accumulating $\log \lvert R_{ii} \rvert$, the logarithms of the
-   diagonal entries of $R$, and averaging over the accumulation time $T$:
-
-```math
-\lambda_i \approx \frac{1}{T} \sum_m \log \left\lvert R_{ii}^{(m)} \right\rvert .
-```
-
-The Kolmogorov-Sinai entropy rate, a rate of information generation, is the sum of all positive
-exponents (Pesin's identity),
-
-```math
-H = \sum_{\lambda_i > 0} \lambda_i .
-```
-
-The Kaplan-Yorke dimension estimates the dimensionality of a chaotic attractor,
-
-```math
-D = k + \frac{\sum_{i=1}^{k} \lambda_i}{\lvert \lambda_{k+1} \rvert},
-```
-
-where $k$ is the largest index such that the cumulative sum of exponents is non-negative.
-
-## Validation
-
-- **Unit tests** (`tests/`, run on every push):
-  - for a linear network the spectrum is known in closed form (the real parts of the Jacobian's
-    eigenvalues), and `compute()` recovers it;
-  - hand-derived Jacobians match automatic differentiation;
-  - the RK4 tangent map matches finite differences of the RK4 step;
-  - the RK4 convergence order is measured, not assumed;
-  - on a linear network, RK4's bias is more than 100 times smaller than Euler's at the same step.
-- **Published results**: for the random network, the spectra, entropy rate and dimension reproduce
-  Engelken, Wolf & Abbott (2023) (Figure 2).
-
-[Figure 2 (PDF)](figures/out/fig2_random_baseline.pdf)
-
-*Figure 2. The random network. (A) Lyapunov spectra $\lambda_i$ against $i/N$ for $N = 1000$ (lines) and $N = 200$
-(dots); colours index gain $g$, one band per plotted gain. (B) Entropy rate $H/N$ and dimension $D/N$ against
-$g$, $N = 1000$. (C) $H$ and $D$ grow linearly with $N$ at fixed $g$ (extensive chaos). Mean over 20 networks per
-point; error bars (±1 SD) are smaller than the markers; $T_\mathrm{sim} = 1000\,\tau$, RK4. These reproduce Engelken et al. (2023).*
+Figs 1 and S1 also build networks with `rnn_lyapunov` to plot their eigenvalues.
 
 ## Repository layout
 
 ```
-rnn_lyapunov/
-  models/            network models (base class with Euler and RK4 integrators; Random, Dynamically
-                     critical, Barcode; autograd and linear variants used in tests)
-  analysis/lyapunov.py   LyapunovSpectrum (QR method) and LyapunovResult (λ₁, H, D)
-tests/               pytest suite
-examples/            quickstart notebook
-figures/             figures shown above
+src/rnn_lyapunov/   models.py, lyapunov.py, config.py
+scripts/            smoke_test.py
+figures/            one script per figure, make_all.py, out/ (PDFs)
+data/               Supplementary Data 1 and the tables behind the figures
+tests/              pytest suite; tests/data/reference.npz
 ```
 
-## Status
+## Method in brief
 
-A manuscript is in preparation. Results for the dynamically critical and Barcode networks are pending.
+Full details are in the Methods of the paper. Time is in units of $\tau = 1$.
 
-## Acknowledgements and attribution
+Random network, with $W_{ij} \sim \mathcal{N}(0, 1/N)$ and $W_{ii} = 0$:
 
-`LyapunovSpectrum.compute()` is adapted from `demo_lypunov_spectra_chaotic_ratenetwork.py` by Rainer
-Engelken ([RNN-LyapunovSpectra](https://github.com/RainerEngelken/RNN-LyapunovSpectra), commit
-fb81838), the reference code for Engelken, Wolf & Abbott (2023). It keeps that code's loop structure,
-step counting, QR accumulation and participation ratio, ported to PyTorch, with the RK4 integrator and
-its exact tangent map added. That code has no license, so this function is not covered by this
-repository's MIT license.
+```math
+\tau \frac{dx}{dt} = -x + g W \tanh(x)
+```
+
+DC network: the same dynamics with $\tilde{W}$ in place of $W$. The complex-conjugate pairs of eigenvalues of $W$ with the largest real parts (about 30% of the eigenvalues) are moved to $\mathrm{Re}\,\lambda = 1 - \varepsilon$ ($\varepsilon = 0.01$), keeping their imaginary parts and eigenvectors; any other eigenvalue with $\mathrm{Re}\,\lambda \ge 1$ is moved to 0.9.
+
+```math
+\tau \frac{dx}{dt} = -x + g \tilde{W} \tanh(x)
+```
+
+ADL network, with self-connections kept, $\mu = -40$ and $\alpha = 20$ (Fang et al., 2026):
+
+```math
+\tau \frac{dx}{dt} = -l(x)\, x + \hat{W}\, \mathrm{ReLU}(x), \qquad l(x) = \frac{\alpha}{N} \sum_j \mathrm{ReLU}(x_j), \qquad \hat{W} = \frac{\mu}{N} \mathbf{1}\mathbf{1}^\top + g W
+```
+
+The spectrum is computed by the QR method (Shimada & Nagashima, 1979; Benettin et al., 1980). The state and $N$ tangent vectors are integrated with RK4, and the tangent vectors are advanced by the exact derivative of each RK4 step. Every $T_\mathrm{ONS}$ the tangent vectors are re-orthonormalized by a QR decomposition, and $\lambda_i$ is the time average of $\log \lvert R_{ii} \rvert$. $H$ is the sum of the positive exponents (the Kolmogorov-Sinai entropy rate, by Pesin's identity) and $D$ is the Kaplan-Yorke dimension. The solver in this release reproduces exactly the spectra of the version used for the paper (`tests/test_reference.py`; the test runs with the PyTorch version in `requirements.txt` and is skipped with other versions).
+
+## Simulation settings
+
+The settings of Table S1 (gain grids, sizes, seeds, step size, run lengths, $T_\mathrm{ONS}$ and the rule for silent ADL runs) are in `src/rnn_lyapunov/config.py`, and `config.run_point` runs one network with them. Some defaults of the model classes and of `spectrum` differ from these settings, so pass the settings through `config` or explicitly.
+
+## Data dictionary: Supplementary Data 1
+
+`data/supplementary_data1_point_statistics.csv` has one row per model, $N$ and $g$, with statistics over 20 networks (connectivity seeds 0-19).
+
+| Column | Meaning |
+|---|---|
+| `model` | `Random`, `DC` or `ADL` |
+| `N` | number of units |
+| `g` | gain (dimensionless) |
+| `n_networks` | number of networks run (20) |
+| `n_active` | number of networks still active at the end of the run |
+| `n_silent` | number of silent ADL networks (no active unit at the end, or at least 90% of the exponents near zero); 0 for Random and DC |
+| `n_chaotic` | number of networks with $\lambda_1 > 0$ |
+| `n_in_average` | number of networks in the statistics (20 or 0) |
+| `averaged` | `False` means the statistics are blank: an ADL point where not all 20 networks are active |
+
+Each of four quantities has ten statistic columns, named `<quantity>_<statistic>`:
+
+| Quantity | Unit |
+|---|---|
+| `lambda_1` (largest exponent) | $1/\tau$ |
+| `H_per_N` (entropy rate per unit, $H/N$) | nats/$\tau$ per unit |
+| `D_per_N` (Kaplan-Yorke dimension per unit, $D/N$) | dimensionless |
+| `n_pos_per_N` (fraction of positive exponents) | dimensionless |
+
+Statistics: `mean`, `median`, `q25`, `q75`, `min`, `max`, `sd`, `se`, `ci95_lo`, `ci95_hi`.
+
+Totals are $H = N \cdot (H/N)$ and $D = N \cdot (D/N)$, since $N$ is fixed within a row.
+
+The other files in `data/` are used only by the figures (see the figure table above).
+
+## Compute requirements
+
+Redrawing the figures does not need the full grid. The 21,200 reported runs of the current dataset took about 43,300 core-hours, one CPU thread per run. Median time per run:
+
+| $N$ | Median time per run |
+|---|---|
+| 200 or less | under 0.1 h |
+| 500 | about 1 h |
+| 1000 | about 8-10 h |
+| 2000 | about 14-16 h |
+
+## Citation
+
+The manuscript is in preparation. Until it is published, please cite this repository (see `CITATION.cff`); a Zenodo DOI will be added with the first release.
+
+Code availability (for the paper): The code that computes the Lyapunov spectra and redraws all figures, and Supplementary Data 1, are available at https://github.com/valeriefong/chaotic-recurrent-networks.
+
+## Acknowledgements
+
+The method and the reference results for the Random network follow Engelken, Wolf & Abbott (2023). The ADL model is adapted from Fang, Lindsey, Abbott, Aronov & Chettih (2026).
 
 ## References
 
-- Benettin G, Galgani L, Giorgilli A, Strelcyn JM (1980). Lyapunov characteristic exponents for smooth
-  dynamical systems and for Hamiltonian systems; a method for computing all of them. Part 1: Theory.
-  *Meccanica* 15, 9–20. https://doi.org/10.1007/BF02128236
-- Benettin G, Galgani L, Giorgilli A, Strelcyn JM (1980). Lyapunov characteristic exponents for smooth
-  dynamical systems and for Hamiltonian systems; a method for computing all of them. Part 2: Numerical
-  application. *Meccanica* 15, 21–30. https://doi.org/10.1007/BF02128237
-- Engelken R, Wolf F, Abbott LF (2023). Lyapunov spectra of chaotic recurrent neural networks.
-  *Physical Review Research* 5, 043044. https://doi.org/10.1103/PhysRevResearch.5.043044
-- Fang C, Lindsey JW, Abbott LF, Aronov D, Chettih SN (2025). Barcode activity in a recurrent network
-  model of the hippocampus enables efficient memory binding. *eLife* 14, RP103512.
-  https://doi.org/10.7554/eLife.103512
-- Magnasco MO, Piro O, Cecchi GA (2009). Self-tuned critical anti-Hebbian networks. *Physical Review
-  Letters* 102, 258102. https://doi.org/10.1103/PhysRevLett.102.258102
-- Magnasco MO (2022). Robustness and flexibility of neural function through dynamical criticality.
-  *Entropy* 24, 591. https://doi.org/10.3390/e24050591
-- Shimada I, Nagashima T (1979). A numerical approach to ergodic problem of dissipative dynamical
-  systems. *Progress of Theoretical Physics* 61, 1605–1616. https://doi.org/10.1143/PTP.61.1605
-- Sompolinsky H, Crisanti A, Sommers HJ (1988). Chaos in random neural networks. *Physical Review
-  Letters* 61, 259–262. https://doi.org/10.1103/PhysRevLett.61.259
+- Benettin G, Galgani L, Giorgilli A, Strelcyn JM (1980). Lyapunov characteristic exponents for smooth dynamical systems and for Hamiltonian systems; a method for computing all of them. Part 1: Theory. *Meccanica* 15, 9-20. https://doi.org/10.1007/BF02128236
+- Engelken R, Wolf F, Abbott LF (2023). Lyapunov spectra of chaotic recurrent neural networks. *Physical Review Research* 5, 043044. https://doi.org/10.1103/PhysRevResearch.5.043044
+- Fang C, Lindsey JW, Abbott LF, Aronov D, Chettih SN (2026). Barcode activity in a recurrent network model of the hippocampus enables efficient memory binding. *eLife* 14, e103512. https://doi.org/10.7554/eLife.103512
+- Shimada I, Nagashima T (1979). A numerical approach to ergodic problem of dissipative dynamical systems. *Progress of Theoretical Physics* 61, 1605-1616. https://doi.org/10.1143/PTP.61.1605
 
-## Author and license
+## License
 
-Valerie Fong · [GitHub](https://github.com/valeriefong) · [LinkedIn](https://www.linkedin.com/in/valfong/)
-
-MIT License (see [LICENSE](LICENSE)), except `LyapunovSpectrum.compute()` as noted above.
+MIT (see `LICENSE`).
