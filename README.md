@@ -26,7 +26,7 @@ cd chaotic-recurrent-networks
 pip install -e .
 ```
 
-To match the paper's environment exactly, first run `pip install -r requirements.txt`. On Linux, install the CPU build of PyTorch before that: `pip install torch==2.12.0 --index-url https://download.pytorch.org/whl/cpu`. For the tests, install with `pip install -e ".[dev]"` and run `pytest`.
+To match the paper's environment, first run `pip install -r requirements.txt`. On Linux, install the CPU build of PyTorch before that: `pip install torch==2.12.0 --index-url https://download.pytorch.org/whl/cpu`. For the tests, install with `pip install -e ".[dev]"` and run `pytest`. The reference test compares exactly against spectra made with PyTorch 2.12.0 on macOS (arm64) and is skipped for any other `torch.__version__` string (the Linux CPU wheel reports `2.12.0+cpu`).
 
 ## Smoke test
 
@@ -51,7 +51,7 @@ python figures/make_all.py           # all nine
 python figures/make_all.py fig2 figS1
 ```
 
-PDFs are written to `figures/out/`. With the versions in `requirements.txt` they look the same as the committed PDFs (no pixel differs at 150 dpi).
+PDFs are written to `figures/out/`. With the versions in `requirements.txt` and the Arial font installed, they look the same as the committed PDFs (no pixel differs at 150 dpi).
 
 | Figure | Script | Data |
 |---|---|---|
@@ -99,7 +99,7 @@ ADL network, with $W_{ij} \sim \mathcal{N}(0, 1/N)$ including the diagonal (self
 \tau \frac{dx}{dt} = -l(x)\, x + \hat{W}\, \mathrm{ReLU}(x), \qquad l(x) = \frac{\alpha}{N} \sum_j \mathrm{ReLU}(x_j), \qquad \hat{W} = \frac{\mu}{N} \mathbf{1}\mathbf{1}^\top + g W
 ```
 
-The spectrum is computed by the QR method (Shimada & Nagashima, 1979; Benettin et al., 1980). The state and $N$ tangent vectors are integrated with RK4, and the tangent vectors are advanced by the exact derivative of each RK4 step. Every $T_\mathrm{ONS}$ the tangent vectors are re-orthonormalized by a QR decomposition, and $\lambda_i$ is the time average of $\log \lvert R_{ii} \rvert$. $H$ is the sum of the positive exponents (the Kolmogorov-Sinai entropy rate, by Pesin's identity) and $D$ is the Kaplan-Yorke dimension. The solver in this release reproduces exactly the spectra of the version used for the paper (`tests/test_reference.py`; the test runs with the PyTorch version in `requirements.txt` and is skipped with other versions).
+The spectrum is computed by the QR method (Shimada & Nagashima, 1979; Benettin et al., 1980). The state and $N$ tangent vectors are integrated with RK4, and the tangent vectors are advanced by the exact derivative of each RK4 step. Every $T_\mathrm{ONS}$ the tangent vectors are re-orthonormalized by a QR decomposition, and $\lambda_i$ is the time average of $\log \lvert R_{ii} \rvert$. $H$ is the sum of the positive exponents (the Kolmogorov-Sinai entropy rate, by Pesin's identity) and $D$ is the Kaplan-Yorke dimension. The solver in this release reproduces exactly the spectra of the version used for the paper (`tests/test_reference.py`; the test runs only with PyTorch 2.12.0 as reported on macOS arm64 (see Install)).
 
 ## Simulation settings
 
@@ -116,7 +116,7 @@ The settings of Table S1 (gain grids, sizes, seeds, step size, run lengths, $T_\
 | `g` | gain (dimensionless) |
 | `n_networks` | number of networks run (20) |
 | `n_active` | number of networks still active at the end of the run |
-| `n_silent` | number of silent ADL networks (no active unit at the end, or at least 90% of the exponents near zero); 0 for Random and DC |
+| `n_silent` | number of silent ADL networks (no unit with ReLU(x) of at least 1e-6 at the end, or at least 90% of the $\lvert\lambda_i\rvert$ below 1e-3); 0 for Random and DC |
 | `n_chaotic` | number of networks with $\lambda_1 > 0$ |
 | `n_in_average` | number of networks in the statistics (20 or 0) |
 | `averaged` | `False` means the statistics are blank: an ADL point where not all 20 networks are active |
@@ -151,7 +151,7 @@ Redrawing the figures does not need the full grid. The 21,200 reported runs of t
 
 <!-- The manuscript is in preparation. Until it is published, please cite this repository (see `CITATION.cff`); a Zenodo DOI will be added with the first release. -->
 
-Code availability (for the paper): The code that computes the Lyapunov spectra and redraws all figures, and Supplementary Data 1, are available at https://github.com/valeriefong/chaotic-recurrent-networks.
+If you use this code or data, please cite this repository (see `CITATION.cff`): https://github.com/valeriefong/chaotic-recurrent-networks.
 
 ## Acknowledgements
 

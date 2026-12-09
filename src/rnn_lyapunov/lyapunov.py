@@ -42,7 +42,7 @@ def spectrum(model, dt, T_ONS, T_transient=500.0, T_warmup=100.0, T_sim=1000.0,
     torch.manual_seed(seed_ONS)
     Q, _ = torch.linalg.qr(torch.randn(model.N, model.N))
     log_r, t = torch.zeros(model.N), 0.0
-    # One step short of the total, as in the original code
+    # One step short of the total, as in the code used for the paper
     for n in range(1, n_transient + n_warmup + n_sim):
         if n <= n_transient:
             x = rk4_step(model, x, dt)

@@ -25,7 +25,9 @@ def test_supp_data1_values():
     df = supp()
     num = df.select_dtypes('number')
     assert not np.isinf(num.values).any()
-    stats = [c for c in df.columns if c not in ('model', 'N', 'g', 'averaged', 'n_networks', 'n_active', 'n_silent', 'n_chaotic', 'n_in_average')]
+    skip = ('model', 'N', 'g', 'averaged', 'n_networks', 'n_active', 'n_silent', 'n_chaotic',
+            'n_in_average')
+    stats = [c for c in df.columns if c not in skip]
     assert not df.drop(columns=stats).isna().any().any()
     nan_rows = df[stats].isna().any(axis=1)
     assert not df.averaged[nan_rows].any() and (df.model[nan_rows] == 'ADL').all()

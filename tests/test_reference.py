@@ -1,4 +1,7 @@
-"""Weights and spectra equal those of the code that produced the paper's results (tests/data/reference.npz)."""
+"""Weights and spectra equal those of the code that produced the paper's results.
+
+Reference: tests/data/reference.npz.
+"""
 from pathlib import Path
 import numpy as np
 import pytest
@@ -15,8 +18,10 @@ WEIGHTS = {
     'dc': lambda: DC(50, 3, 0).W,
     'adl_g1': lambda: ADL(50, 1, 0).W,
     'adl_g10': lambda: ADL(50, 10, 0).W,
-    'dc_random_selection': lambda: 3 * torch.tensor(dc_random_selection_W(50, 0), dtype=torch.float32),
-    'dc_zeroed_diagonal': lambda: 3 * torch.tensor(dc_zeroed_diagonal_W(50, 0), dtype=torch.float32),
+    'dc_random_selection': lambda: 3 * torch.tensor(dc_random_selection_W(50, 0),
+                                                    dtype=torch.float32),
+    'dc_zeroed_diagonal': lambda: 3 * torch.tensor(dc_zeroed_diagonal_W(50, 0),
+                                                   dtype=torch.float32),
 }
 
 

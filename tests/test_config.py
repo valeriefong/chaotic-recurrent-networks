@@ -2,7 +2,6 @@
 import csv
 import os
 import numpy as np
-import pytest
 from rnn_lyapunov import config
 
 
@@ -24,9 +23,8 @@ def test_silence_rule():
 
 
 def test_grid_matches_supplementary_data1():
-    path = os.path.join(os.path.dirname(__file__), '..', 'data', 'supplementary_data1_point_statistics.csv')
-    if not os.path.exists(path):
-        pytest.skip('data/ not present yet')
+    path = os.path.join(os.path.dirname(__file__), '..', 'data',
+                        'supplementary_data1_point_statistics.csv')
     with open(path) as f:
         rows = {(r['model'], int(r['N']), float(r['g'])) for r in csv.DictReader(f)}
     grid = {(m, N, g) for m in config.MODELS for N in config.SIZES
