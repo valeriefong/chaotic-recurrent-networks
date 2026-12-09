@@ -1,5 +1,6 @@
 """Supplementary Data 1 and the small tables in data/."""
 import glob
+import json
 import os
 import numpy as np
 import pandas as pd
@@ -31,14 +32,13 @@ def test_supp_data1_values():
     assert (df.n_networks == 20).all() and (df.n_active + df.n_silent == df.n_networks).all()
 
 
-def test_no_barcode_anywhere():
-    for path in glob.glob(os.path.join(DATA, '*')):
-        if path.endswith('.csv'):
-            df = pd.read_csv(path)
-            text = ' '.join(df.columns) + ' ' + ' '.join(df.select_dtypes('object').stack().astype(str))
-        elif path.endswith('.npz'):
-            with np.load(path, allow_pickle=True) as z:
-                text = ' '.join(z.files) + ' ' + ' '.join(str(z[k]) for k in z.files if z[k].dtype.kind in 'USO')
-        else:
-            text = open(path).read()
-        assert 'barcode' not in text.lower(), path
+def test_model_names():
+    names = {'Random', 'DC', 'ADL'}
+    for path in glob.glob(os.path.join(DATA, '*.csv')):
+        df = pd.read_csv(path)
+        if 'model' in df:
+            assert {m.split('_')[0] for m in df.model} <= names, path
+    with np.load(os.path.join(DATA, 'fig4_mean_spectra.npz')) as z:
+        assert {k.split('_')[0] for k in z.files} == names
+    with open(os.path.join(DATA, 'fig4_mean_spectra.json')) as f:
+        assert set(json.load(f)) == names

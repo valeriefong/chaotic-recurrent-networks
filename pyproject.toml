@@ -19,7 +19,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest", "nbconvert", "nbformat", "ipykernel"]
+dev = ["pytest"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -27,4 +27,3 @@ include = ["rnn_lyapunov*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-markers = ["slow: takes more than about 10 seconds (CI skips these)"]
