@@ -1,4 +1,7 @@
-"""Fig 2: the Random network baseline (data/fig2_random_spectra.npz, fig2_random_extensive_runs.csv, Supplementary Data 1)."""
+"""Fig 2: the Random network baseline.
+
+Data: data/fig2_random_spectra.npz, fig2_random_extensive_runs.csv, Supplementary Data 1.
+"""
 import os
 
 import numpy as np
@@ -33,10 +36,10 @@ def to_oklch(hexc):
     return L, np.hypot(a, b), np.arctan2(b, a)
 
 
-def from_oklch(L, C, h):
+def from_oklch(L, chroma, h):
     lms = np.array([[1, 0.3963377774, 0.2158037573],
                     [1, -0.1055613458, -0.0638541728],
-                    [1, -0.0894841775, -1.2914855480]]) @ np.array([L, C * np.cos(h), C * np.sin(h)])
+                    [1, -0.0894841775, -1.2914855480]]) @ np.array([L, chroma * np.cos(h), chroma * np.sin(h)])
     lin = np.array([[4.0767416621, -3.3077115913, 0.2309699292],
                     [-1.2684380046, 2.6097574011, -0.3413193965],
                     [-0.0041960863, -0.7034186147, 1.7076147010]]) @ lms ** 3
@@ -100,13 +103,13 @@ def panel_vs_g(ax):
     a = s[(s.model == 'Random') & (s.N == 1000)].sort_values('g')
     ax_d = ax.twinx()
     handles = []
-    for axq, q, c, lab, ticks in [
-            (ax, 'H_per_N', BLUE, r'$H/N$ ($\tau^{-1}$)', np.arange(0, 0.0201, 0.005)),
-            (ax_d, 'D_per_N', GREEN, r'$D/N$', np.arange(0, 0.101, 0.025))]:
+    for axq, q, c, lab, leg, ticks in [
+            (ax, 'H_per_N', BLUE, r'$H/N$ ($\tau^{-1}$)', '$H/N$ (left)', np.arange(0, 0.0201, 0.005)),
+            (ax_d, 'D_per_N', GREEN, r'$D/N$', '$D/N$ (right)', np.arange(0, 0.101, 0.025))]:
         lo, hi = C.sd_band(q, a[f'{q}_mean'], a[f'{q}_sd'])
         axq.fill_between(a.g, lo, hi, color=c, alpha=0.18, lw=0)
         handles += axq.plot(a.g, a[f'{q}_mean'], color=c, lw=1.8, ls='-',
-                            label=lab.split(' ')[0] + (' (left)' if axq is ax else ' (right)'))
+                            label=leg)
         axq.set_ylim(0, ticks[-1])
         axq.set_yticks(ticks)
         axq.set_ylabel(lab, color=c)

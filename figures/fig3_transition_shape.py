@@ -23,7 +23,7 @@ def column(axes, d, m):
     y = d[(d.model == m) & (d.N == 1000)]
     ok = [(g, grp) for g, grp in y.groupby('g') if not grp.silent.any()]
     g_ = np.array([g for g, _ in ok])
-    for ax, (q, lab) in zip(axes, ROWS):
+    for ax, (q, _) in zip(axes, ROWS):
         v_ = np.array([grp[q].mean() for _, grp in ok])
         s_ = np.array([grp[q].std(ddof=1) for _, grp in ok])
         lo, hi = C.sd_band(q, v_, s_)

@@ -1,4 +1,7 @@
-"""Fig 1: chaos in recurrent networks, and the three architectures (traces from data/fig1_simulations.npz)."""
+"""Fig 1: chaos in recurrent networks, and the three architectures.
+
+Traces from data/fig1_simulations.npz.
+"""
 import os
 
 import numpy as np
@@ -116,6 +119,7 @@ def part_b(sf, sim):
         u = sim[f'B_{m}_units']
         graph_panel(axes[i, 0], m, W[np.ix_(u, u)] / (g / np.sqrt(N)))
         axes[i, 0].set_ylim(-LIM + DROP, LIM + DROP)
+        # two lines, so the title stays clear of the eigenvalue panel
         axes[i, 0].set_title(style.MODEL_NAMES[m].replace('dependent leak', 'dependent\nleak'),
                              fontsize=10.5, pad=2, linespacing=1.0)
         eig_panel(axes[i, 1], m, W, g)
