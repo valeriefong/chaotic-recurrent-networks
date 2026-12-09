@@ -26,7 +26,7 @@ cd chaotic-recurrent-networks
 pip install -e .
 ```
 
-To match the paper's environment exactly, first run `pip install -r requirements.txt`. On Linux, add `--index-url https://download.pytorch.org/whl/cpu` for the CPU build of PyTorch. For the tests, install with `pip install -e ".[dev]"` and run `pytest`.
+To match the paper's environment exactly, first run `pip install -r requirements.txt`. On Linux, install the CPU build of PyTorch before that: `pip install torch==2.12.0 --index-url https://download.pytorch.org/whl/cpu`. For the tests, install with `pip install -e ".[dev]"` and run `pytest`.
 
 ## Smoke test
 
@@ -93,7 +93,7 @@ DC network: the same dynamics with $\tilde{W}$ in place of $W$. The complex-conj
 \tau \frac{dx}{dt} = -x + g \tilde{W} \tanh(x)
 ```
 
-ADL network, with self-connections kept, $\mu = -40$ and $\alpha = 20$ (Fang et al., 2026):
+ADL network, with $W_{ij} \sim \mathcal{N}(0, 1/N)$ including the diagonal (self-connections kept), $\mu = -40$ and $\alpha = 20$ (Fang et al., 2026):
 
 ```math
 \tau \frac{dx}{dt} = -l(x)\, x + \hat{W}\, \mathrm{ReLU}(x), \qquad l(x) = \frac{\alpha}{N} \sum_j \mathrm{ReLU}(x_j), \qquad \hat{W} = \frac{\mu}{N} \mathbf{1}\mathbf{1}^\top + g W
@@ -103,7 +103,7 @@ The spectrum is computed by the QR method (Shimada & Nagashima, 1979; Benettin e
 
 ## Simulation settings
 
-The settings of Table S1 (gain grids, sizes, seeds, step size, run lengths, $T_\mathrm{ONS}$ and the rule for silent ADL runs) are in `src/rnn_lyapunov/config.py`, and `config.run_point` runs one network with them. Some defaults of the model classes and of `spectrum` differ from these settings, so pass the settings through `config` or explicitly.
+The settings of Table S1 (gain grids, sizes, seeds, step size, run lengths, $T_\mathrm{ONS}$ and the rule for silent ADL runs) are in `src/rnn_lyapunov/config.py`, and `config.run_point` runs one network with them. `spectrum` has no defaults for the step size and $T_\mathrm{ONS}$.
 
 ## Data dictionary: Supplementary Data 1
 
@@ -155,11 +155,12 @@ Code availability (for the paper): The code that computes the Lyapunov spectra a
 
 ## Acknowledgements
 
-The method and the reference results for the Random network follow Engelken, Wolf & Abbott (2023). The ADL model is adapted from Fang, Lindsey, Abbott, Aronov & Chettih (2026).
+The method and the reference results for the Random network follow Engelken, Wolf & Abbott (2023). The ADL model follows Fang, Lindsey, Abbott, Aronov & Chettih (2026), run without input.
 
 ## References
 
 - Benettin G, Galgani L, Giorgilli A, Strelcyn JM (1980). Lyapunov characteristic exponents for smooth dynamical systems and for Hamiltonian systems; a method for computing all of them. Part 1: Theory. *Meccanica* 15, 9-20. https://doi.org/10.1007/BF02128236
+- Benettin G, Galgani L, Giorgilli A, Strelcyn JM (1980). Lyapunov characteristic exponents for smooth dynamical systems and for Hamiltonian systems; a method for computing all of them. Part 2: Numerical application. *Meccanica* 15, 21-30. https://doi.org/10.1007/BF02128237
 - Engelken R, Wolf F, Abbott LF (2023). Lyapunov spectra of chaotic recurrent neural networks. *Physical Review Research* 5, 043044. https://doi.org/10.1103/PhysRevResearch.5.043044
 - Fang C, Lindsey JW, Abbott LF, Aronov D, Chettih SN (2026). Barcode activity in a recurrent network model of the hippocampus enables efficient memory binding. *eLife* 14, e103512. https://doi.org/10.7554/eLife.103512
 - Shimada I, Nagashima T (1979). A numerical approach to ergodic problem of dissipative dynamical systems. *Progress of Theoretical Physics* 61, 1605-1616. https://doi.org/10.1143/PTP.61.1605
