@@ -51,7 +51,7 @@ python figures/make_all.py           # all nine
 python figures/make_all.py fig2 figS1
 ```
 
-PDFs are written to `figures/out/`. With the versions in `requirements.txt` they match the committed PDFs exactly.
+PDFs are written to `figures/out/`. With the versions in `requirements.txt` they look the same as the committed PDFs (no pixel differs at 150 dpi).
 
 | Figure | Script | Data |
 |---|---|---|
