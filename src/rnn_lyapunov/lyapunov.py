@@ -31,8 +31,8 @@ def rk4_tangent_step(model, x, Q, dt):
 
 
 def spectrum(model, dt, T_ONS, T_transient=500.0, T_warmup=100.0, T_sim=1000.0,
-             seed_IC=42, seed_ONS=42):
-    """All N exponents, sorted descending. Q is re-orthonormalized every T_ONS; log|diag R| is
+             seed_IC=42, seed_ONS=42, return_state=False):
+    """All N exponents, sorted descending (with the final state if return_state). Q is re-orthonormalized every T_ONS; log|diag R| is
     accumulated only after the state transient and the basis warm-up."""
     n_transient, n_warmup, n_sim = int(T_transient / dt), int(T_warmup / dt), int(T_sim / dt)
     n_ONS = max(1, int(T_ONS / dt))
@@ -52,7 +52,8 @@ def spectrum(model, dt, T_ONS, T_transient=500.0, T_warmup=100.0, T_sim=1000.0,
             if n > n_transient + n_warmup:
                 log_r += torch.log(torch.abs(torch.diag(R)))
                 t += n_ONS * dt
-    return np.sort((log_r / t).numpy())[::-1]
+    lam = np.sort((log_r / t).numpy())[::-1]
+    return (lam, x) if return_state else lam
 
 
 def summary(lam):
