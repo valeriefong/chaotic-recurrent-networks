@@ -12,7 +12,7 @@ def save(fig, script):
     """Write figures/out/<script name>.pdf."""
     os.makedirs(os.path.join(HERE, 'out'), exist_ok=True)
     path = os.path.join(HERE, 'out', os.path.basename(script).replace('.py', '.pdf'))
-    fig.savefig(path)
+    fig.savefig(path, metadata={'CreationDate': None})   # same bytes on every run
     print('wrote', path)
 
 

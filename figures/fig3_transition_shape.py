@@ -46,8 +46,8 @@ def silent_span(axes, d):
         ax.axvspan(0, g_on, color='0.9', lw=0, zorder=0)
         if k == 0:
             y0, y1 = ax.get_ylim()
-            ax.text(g_on / 2, y0 + 0.62 * (y1 - y0), 'silent', rotation=90, ha='center', va='center',
-                    fontsize=8.5, color='black')
+            ax.text(g_on / 2, y0 + 0.62 * (y1 - y0), 'silent', rotation=90, ha='center',
+                    va='center', fontsize=8.5, color='black')
 
 
 style.apply()

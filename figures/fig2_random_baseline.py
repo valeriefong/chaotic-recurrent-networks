@@ -39,7 +39,8 @@ def to_oklch(hexc):
 def from_oklch(L, chroma, h):
     lms = np.array([[1, 0.3963377774, 0.2158037573],
                     [1, -0.1055613458, -0.0638541728],
-                    [1, -0.0894841775, -1.2914855480]]) @ np.array([L, chroma * np.cos(h), chroma * np.sin(h)])
+                    [1, -0.0894841775, -1.2914855480]]) @ np.array([L, chroma * np.cos(h),
+                                                         chroma * np.sin(h)])
     lin = np.array([[4.0767416621, -3.3077115913, 0.2309699292],
                     [-1.2684380046, 2.6097574011, -0.3413193965],
                     [-0.0041960863, -0.7034186147, 1.7076147010]]) @ lms ** 3
@@ -48,7 +49,7 @@ def from_oklch(L, chroma, h):
 
 
 def gain_color(g):
-    """Color of gain g by its slot in FAN, blended between ANCHORS in OKLCh so it stays saturated."""
+    """Color of gain g by its slot in FAN, blended between ANCHORS in OKLCh to stay saturated."""
     t = FAN.index(g) / (len(FAN) - 1)
     for (t0, c0), (t1, c1) in zip(ANCHORS[:-1], ANCHORS[1:]):
         if t0 <= t <= t1:
@@ -104,7 +105,8 @@ def panel_vs_g(ax):
     ax_d = ax.twinx()
     handles = []
     for axq, q, c, lab, leg, ticks in [
-            (ax, 'H_per_N', BLUE, r'$H/N$ ($\tau^{-1}$)', '$H/N$ (left)', np.arange(0, 0.0201, 0.005)),
+            (ax, 'H_per_N', BLUE, r'$H/N$ ($\tau^{-1}$)', '$H/N$ (left)',
+             np.arange(0, 0.0201, 0.005)),
             (ax_d, 'D_per_N', GREEN, r'$D/N$', '$D/N$ (right)', np.arange(0, 0.101, 0.025))]:
         lo, hi = C.sd_band(q, a[f'{q}_mean'], a[f'{q}_sd'])
         axq.fill_between(a.g, lo, hi, color=c, alpha=0.18, lw=0)
@@ -157,7 +159,8 @@ def panel_extensive(ax_h, ax_d):
 
 style.apply()
 mpl.rcParams.update(RC)
-fig = plt.figure(figsize=SIZE, dpi=200, layout='constrained')   # the letters are placed from a draw at this dpi
+# the letters are placed from a draw at this dpi
+fig = plt.figure(figsize=SIZE, dpi=200, layout='constrained')
 fig.get_layout_engine().set(rect=(0, 0, 1, 0.94), w_pad=0.04)
 gs = fig.add_gridspec(2, 3, width_ratios=[1.5, 1, 1])
 ax_a = fig.add_subplot(gs[:, 0])
@@ -169,6 +172,6 @@ panel_extensive(ax_ch, ax_cd)
 fig.canvas.draw()
 for ax, s in [(ax_a, 'A'), (ax_b, 'B'), (ax_ch, 'C')]:
     p = ax.get_position()
-    fig.text(max(p.x0 - 38 / 72 / SIZE[0], 0.025), p.y1 + 6 / 72 / SIZE[1], s, ha='right', va='bottom',
-             fontsize=13, weight='bold')
+    fig.text(max(p.x0 - 38 / 72 / SIZE[0], 0.025), p.y1 + 6 / 72 / SIZE[1], s,
+             ha='right', va='bottom', fontsize=13, weight='bold')
 C.save(fig, __file__)

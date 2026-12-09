@@ -13,9 +13,11 @@ import style
 
 G_MAX = {'Random': 300, 'DC': 300, 'ADL': 120}
 G_TICKS = {'Random': [0, 100, 200, 300], 'DC': [0, 100, 200, 300], 'ADL': [0, 40, 80, 120]}
-ROWS = [('lambda_1', r'$\lambda_1$ ($\tau^{-1}$)'), ('H_per_N', r'$H/N$ ($\tau^{-1}$)'), ('D_per_N', r'$D/N$')]
+ROWS = [('lambda_1', r'$\lambda_1$ ($\tau^{-1}$)'), ('H_per_N', r'$H/N$ ($\tau^{-1}$)'),
+        ('D_per_N', r'$D/N$')]
 RC = {'axes.labelsize': 10, 'xtick.labelsize': 9, 'ytick.labelsize': 9, 'legend.fontsize': 8.5,
-      'axes.titlesize': 11, 'axes.linewidth': 1.0, 'xtick.major.width': 1.0, 'ytick.major.width': 1.0}
+      'axes.titlesize': 11, 'axes.linewidth': 1.0, 'xtick.major.width': 1.0,
+      'ytick.major.width': 1.0}
 
 
 def panel(ax, x, m, q):

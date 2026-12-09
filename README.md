@@ -8,7 +8,7 @@ Lyapunov spectrum of such networks in PyTorch. Characterizing the full spectrum 
 information than whether chaotic dynamics exist: from it we learn about the specific nature of the
 chaotic behavior through the Kolmogorov-Sinai entropy rate and the Kaplan-Yorke attractor dimension.
 
-![Three network models](figures/fig1_models.png)
+[Figure 1 (PDF)](figures/out/fig1_chaos_and_architectures.pdf)
 
 *Figure 1. (A) Increasing the overall connection strength through the gain parameter $g$ induces a sharp
 transition from stable to chaotic dynamics in the random network ($N = 1000$; $g = 0.9$, 2 and 5).
@@ -157,7 +157,7 @@ where $k$ is the largest index such that the cumulative sum of exponents is non-
 - **Published results**: for the random network, the spectra, entropy rate and dimension reproduce
   Engelken, Wolf & Abbott (2023) (Figure 2).
 
-![Random network baseline](figures/fig2_random_baseline.png)
+[Figure 2 (PDF)](figures/out/fig2_random_baseline.pdf)
 
 *Figure 2. The random network. (A) Lyapunov spectra $\lambda_i$ against $i/N$ for $N = 1000$ (lines) and $N = 200$
 (dots); colours index gain $g$, one band per plotted gain. (B) Entropy rate $H/N$ and dimension $D/N$ against
