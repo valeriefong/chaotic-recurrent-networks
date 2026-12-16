@@ -138,14 +138,14 @@ The other files in `data/` are used only by the figures (see the figure table ab
 
 ## Compute requirements
 
-Redrawing the figures does not need the full grid. The 21,200 reported runs of the current dataset took about 43,300 core-hours, one CPU thread per run. Median time per run:
+Redrawing the figures does not need the full grid. The 21,400 reported runs took about 45,800 core-hours, one CPU thread per run. Median time per run:
 
 | $N$ | Median time per run |
 |---|---|
 | 200 or less | under 0.1 h |
 | 500 | about 1 h |
 | 1000 | about 8-10 h |
-| 2000 | about 14-16 h |
+| 2000 | about 13-14 h |
 
 ## Citation
 
